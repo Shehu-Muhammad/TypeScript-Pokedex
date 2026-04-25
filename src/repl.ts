@@ -5,10 +5,10 @@ export function cleanInput(input: string): string[] {
     return words.filter(word => word.length > 0);
 }
 
-export function startREPL(state: State): void {
+export async function startREPL(state: State): Promise<void> {
     state.readline.prompt();
 
-    state.readline.on('line', (line) => {
+    state.readline.on('line', async (line) => {
         const input = cleanInput(line);
         if (input.length === 0) {
             state.readline.prompt();
@@ -26,9 +26,9 @@ export function startREPL(state: State): void {
         }
 
         try {
-            cmd.callback(state);
-        } catch (error: unknown) {
-            console.error(`{error}`);
+            await cmd.callback(state);
+        } catch (err) {
+            console.error(`Error: ${(err as Error).message}`);
         }
 
         state.readline.prompt();
