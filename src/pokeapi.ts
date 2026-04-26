@@ -1,16 +1,27 @@
+import { Cache } from "./pokecache.js";
+
 export class PokeAPI {
   private static readonly baseURL = "https://pokeapi.co/api/v2";
+  #cache: Cache;
 
-  constructor() {}
+  constructor(cacheInterval: number = 60 * 60 * 1000) {
+    this.#cache = new Cache(cacheInterval);
+  }
 
   async fetchLocations(pageURL?: string): Promise<ShallowLocations> {
     const url = pageURL || `${PokeAPI.baseURL}/location-area`;
+    const cached = this.#cache.get<ShallowLocations>(url);
+    if (cached) {
+      return cached;
+    }
     try {
       const response = await fetch(url);
       if(!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      return await response.json() as ShallowLocations;
+      const data = await response.json() as ShallowLocations;
+      this.#cache.add(url, data);
+      return data;
     } catch (error) {
       throw new Error(`Error fetching locations: ${(error as Error).message}`);
     }
@@ -18,12 +29,18 @@ export class PokeAPI {
 
   async fetchLocation(locationName: string): Promise<Location> {
     const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
+    const cached = this.#cache.get<Location>(url);
+    if (cached) {
+      return cached;
+    }
     try {
       const response = await fetch(url);
       if(!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      return await response.json() as Location;
+      const data = await response.json() as Location;
+      this.#cache.add(url, data);
+      return data;
     } catch (error) {
       throw new Error(`Error fetching location: ${(error as Error).message}`);
     }
