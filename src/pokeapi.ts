@@ -45,6 +45,26 @@ export class PokeAPI {
       throw new Error(`Error fetching location: ${(error as Error).message}`);
     }
   }
+
+  async exploreLocation(locationName: string): Promise<Location> {
+    const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
+    const cached = this.#cache.get<Location>(url);
+    if (cached) {
+      return cached;
+    }
+    try {
+      const response = await fetch(url);
+      if(!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json() as Location;
+      this.#cache.add(url, data);
+      return data;
+    } catch (error) {
+      throw new Error(`Error exploring location: ${(error as Error).message}`);
+    }
+  }
+
 }
 
 export type ShallowLocations = {
