@@ -65,6 +65,20 @@ export class PokeAPI {
     }
   }
 
+  async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+    const url = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json() as Pokemon;
+      return data;
+    } catch (error) {
+      throw new Error(`Error exploring location: ${(error as Error).message}`);
+    }
+  }
+
 }
 
 export type ShallowLocations = {
@@ -130,6 +144,7 @@ export interface PokemonEncounter {
 export interface Pokemon {
   name: string
   url: string
+  base_experience: number;
 }
 
 export interface VersionDetail2 {
