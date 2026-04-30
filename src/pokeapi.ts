@@ -145,6 +145,22 @@ export interface Pokemon {
   name: string
   url: string
   base_experience: number;
+  height: number;
+  weight: number;
+  stats: {
+    base_stat: number;
+    stat: {
+      name: string;
+      url: string;
+    }
+  }[];
+  types: {
+    slot: number;
+    type: {
+      name: string;
+      url: string;
+    }
+  }[];
 }
 
 export interface VersionDetail2 {
